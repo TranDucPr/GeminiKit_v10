@@ -33,8 +33,11 @@ Kích hoạt ngay và mở **Gemini Canvas** khi người dùng:
     function start() {
       // Gọi đúng 1 hàm GeminiKit ở đây
     }
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/gh/TranDucPr/GeminiKit@main/geminikit.js?t=" + Date.now();
+    s.onload = start;
+    document.head.appendChild(s);
   </script>
-  <script src="https://cdn.jsdelivr.net/gh/TranDucPr/GeminiKit@main/geminikit.js" onload="start()"></script>
 </body>
 </html>
 ```
@@ -94,8 +97,11 @@ Kích hoạt ngay và mở **Gemini Canvas** khi người dùng:
         { label: "3. Trả bài", type: "vocab", data: words }
       ]);
     }
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/gh/TranDucPr/GeminiKit@main/geminikit.js?t=" + Date.now();
+    s.onload = start;
+    document.head.appendChild(s);
   </script>
-  <script src="https://cdn.jsdelivr.net/gh/TranDucPr/GeminiKit@main/geminikit.js" onload="start()"></script>
 </body>
 </html>
 ```

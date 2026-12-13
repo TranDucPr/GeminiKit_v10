@@ -45,8 +45,11 @@ Luôn tải từ `cdn.jsdelivr.net` (không dùng `github.io` vì Gemini Canvas 
       ["energetic", "tràn đầy năng lượng"]
     ]);
   }
+  const s = document.createElement("script");
+  s.src = "https://cdn.jsdelivr.net/gh/TranDucPr/GeminiKit@main/geminikit.js?t=" + Date.now();
+  s.onload = start;
+  document.head.appendChild(s);
 </script>
-<script src="https://cdn.jsdelivr.net/gh/TranDucPr/GeminiKit@main/geminikit.js" onload="start()"></script>
 ```
 
 ### Cú pháp nhanh cho từng mini-app

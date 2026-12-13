@@ -564,15 +564,96 @@ const GKCore = (() => {
     return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   }
 
-  function renderRichText(str, glossMap) {
-    const raw = String(str == null ? "" : str);
+  /* =====================================================================
+   * 2B. HIỂN THỊ CÔNG THỨC TOÁN MARKDOWN (KaTeX lazy-load từ jsDelivr)
+   * ===================================================================== */
+  const KATEX_CSS = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css";
+  const KATEX_JS = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js";
+  let katexPromise = null;
+
+  function ensureKatex() {
+    if (typeof window === "undefined" || typeof document === "undefined") return Promise.resolve(false);
+    if (window.katex && typeof window.katex.renderToString === "function") return Promise.resolve(true);
+    if (katexPromise) return katexPromise;
+
+    katexPromise = new Promise((resolve) => {
+      if (document.head && !document.querySelector(`link[href="${KATEX_CSS}"]`)) {
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = KATEX_CSS;
+        document.head.appendChild(link);
+      }
+
+      const existing = document.querySelector(`script[src="${KATEX_JS}"]`);
+      if (existing) {
+        existing.addEventListener("load", () => resolve(Boolean(window.katex)), { once: true });
+        existing.addEventListener("error", () => resolve(false), { once: true });
+        return;
+      }
+
+      const script = document.createElement("script");
+      script.src = KATEX_JS;
+      script.async = true;
+      script.onload = () => {
+        hydrateMathNodes();
+        resolve(Boolean(window.katex));
+      };
+      script.onerror = () => resolve(false);
+      (document.head || document.body).appendChild(script);
+    });
+
+    return katexPromise;
+  }
+
+  function renderLatexString(tex, displayMode) {
+    if (typeof window !== "undefined" && window.katex && typeof window.katex.renderToString === "function") {
+      try {
+        return window.katex.renderToString(tex, {
+          displayMode: Boolean(displayMode),
+          throwOnError: false,
+          strict: false,
+          trust: false
+        });
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  function hydrateMathNodes(scope) {
+    if (typeof document === "undefined" || !window.katex) return;
+    const root = scope || document;
+    root.querySelectorAll(".gk-math[data-math]").forEach((el) => {
+      if (el.getAttribute("data-rendered") === "1") return;
+      const tex = el.getAttribute("data-math") || "";
+      const displayMode = el.getAttribute("data-display") === "1";
+      const html = renderLatexString(tex, displayMode);
+      if (html !== null) {
+        el.innerHTML = html;
+        el.setAttribute("data-rendered", "1");
+      }
+    });
+  }
+
+  function mathNodeHtml(tex, displayMode) {
+    const clean = String(tex || "").trim();
+    const rendered = renderLatexString(clean, displayMode);
+    const cls = displayMode ? "gk-math gk-math-display" : "gk-math";
+    if (rendered !== null) {
+      return `<span class="${cls}" data-rendered="1">${rendered}</span>`;
+    }
+    ensureKatex();
+    return `<span class="${cls}" data-math="${esc(clean)}" data-display="${displayMode ? "1" : "0"}">${esc(clean)}</span>`;
+  }
+
+  function renderInlineGlossAndText(chunk, glossMap) {
+    if (!chunk) return "";
     const parts = [];
     const inlineRe = /\[([^\]|]+)\|([^\]]+)\]/g;
     let last = 0;
     let m;
 
-    const pushPlain = (chunk) => {
-      if (!chunk) return;
+    const pushPlain = (sub) => {
+      if (!sub) return;
       if (glossMap && typeof glossMap === "object") {
         const keys = Object.keys(glossMap)
           .filter((k) => k && glossMap[k])
@@ -581,28 +662,62 @@ const GKCore = (() => {
           const re = new RegExp(`\\b(${keys.map(escapeRegex).join("|")})\\b`, "gi");
           let subLast = 0;
           let sm;
-          while ((sm = re.exec(chunk))) {
-            if (sm.index > subLast) parts.push(esc(chunk.slice(subLast, sm.index)));
+          while ((sm = re.exec(sub))) {
+            if (sm.index > subLast) parts.push(esc(sub.slice(subLast, sm.index)));
             const matched = sm[1];
             const foundKey = keys.find((k) => k.toLowerCase() === matched.toLowerCase());
             const meaning = foundKey ? glossMap[foundKey] : "";
             parts.push(glossSpanHtml(matched, meaning));
             subLast = sm.index + matched.length;
           }
-          if (subLast < chunk.length) parts.push(esc(chunk.slice(subLast)));
+          if (subLast < sub.length) parts.push(esc(sub.slice(subLast)));
           return;
         }
       }
-      parts.push(esc(chunk));
+      parts.push(esc(sub));
     };
 
-    while ((m = inlineRe.exec(raw))) {
-      pushPlain(raw.slice(last, m.index));
+    while ((m = inlineRe.exec(chunk))) {
+      pushPlain(chunk.slice(last, m.index));
       parts.push(glossSpanHtml(m[1].trim(), m[2].trim()));
       last = m.index + m[0].length;
     }
-    pushPlain(raw.slice(last));
+    pushPlain(chunk.slice(last));
     return parts.join("");
+  }
+
+  function renderRichText(str, glossMap) {
+    const raw = String(str == null ? "" : str);
+    if (!raw) return "";
+
+    // Hỗ trợ đầy đủ cú pháp toán Markdown: $$...$$, \[...\], \(...\), $...$ và \$ thoát ký tự
+    const mathRe = /\\\$|\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$(?!\s)((?:\\.|[^$\\])+?)(?<!\s)\$(?!\d)/g;
+    const out = [];
+    let last = 0;
+    let m;
+
+    while ((m = mathRe.exec(raw))) {
+      if (m.index > last) {
+        out.push(renderInlineGlossAndText(raw.slice(last, m.index), glossMap));
+      }
+      if (m[0] === "\\$") {
+        out.push("$");
+      } else if (m[1] !== undefined) {
+        out.push(mathNodeHtml(m[1], true));
+      } else if (m[2] !== undefined) {
+        out.push(mathNodeHtml(m[2], true));
+      } else if (m[3] !== undefined) {
+        out.push(mathNodeHtml(m[3], false));
+      } else if (m[4] !== undefined) {
+        out.push(mathNodeHtml(m[4], false));
+      }
+      last = m.index + m[0].length;
+    }
+
+    if (last < raw.length) {
+      out.push(renderInlineGlossAndText(raw.slice(last), glossMap));
+    }
+    return out.join("");
   }
 
   function glossSpanHtml(word, meaning) {
@@ -2047,6 +2162,32 @@ const GKCore = (() => {
       }
 
       /* ===========================================================
+       * MATH (KaTeX Markdown Formulas)
+       * =========================================================== */
+      .gk-math {
+        display: inline-block;
+        vertical-align: middle;
+        line-height: 1.2;
+      }
+
+      .gk-math-display {
+        display: block;
+        margin: 8px 0;
+        overflow-x: auto;
+        max-width: 100%;
+        text-align: center;
+      }
+
+      .gk-math .katex {
+        font-size: 1.05em;
+        color: inherit;
+      }
+
+      .gk-math-display .katex-display {
+        margin: 0.25em 0;
+      }
+
+      /* ===========================================================
        * PACK (Multi-App Lesson Tabs)
        * =========================================================== */
       .gk-pack-shell {
@@ -2383,7 +2524,7 @@ const GKCore = (() => {
             <div class="gk-row-left">
               <span class="gk-dot ${r.ok ? "is-ok" : "is-err"}" aria-hidden="true">${r.ok ? "✓" : "✗"}</span>
               <div class="gk-row-info">
-                <div class="gk-row-prompt">${esc(r.prompt)}</div>
+                <div class="gk-row-prompt">${renderRichText(r.prompt)}</div>
                 <div class="gk-row-sub">${r.subHtml || ""}</div>
               </div>
             </div>

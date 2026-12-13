@@ -166,7 +166,7 @@ const runQuiz = (() => {
                 ${checked ? "disabled" : ""}
               >
                 <span class="gk-opt-key" aria-hidden="true">${i + 1}</span>
-                <span class="gk-opt-text">${GKCore.esc(opt)}</span>
+                <span class="gk-opt-text">${GKCore.renderRichText(opt)}</span>
               </button>
             `;
           })
@@ -184,8 +184,8 @@ const runQuiz = (() => {
             <div class="gk-fb ${checked.ok ? "is-ok" : "is-err"}" role="status">
               <div class="gk-fb-body">
                 <div class="gk-fb-title">${checked.ok ? "Chính xác!" : "Chưa đúng"}</div>
-                ${checked.ok ? "" : `<div class="gk-fb-ans">Đáp án đúng: ${GKCore.esc(q.options[q.answerIdx])}</div>`}
-                ${q.explain ? `<div class="gk-fb-explain">${GKCore.esc(q.explain)}</div>` : ""}
+                ${checked.ok ? "" : `<div class="gk-fb-ans">Đáp án đúng: ${GKCore.renderRichText(q.options[q.answerIdx])}</div>`}
+                ${q.explain ? `<div class="gk-fb-explain">${GKCore.renderRichText(q.explain)}</div>` : ""}
               </div>
             </div>
           `
@@ -259,7 +259,7 @@ const runQuiz = (() => {
           rows: results.map((r) => ({
             ok: r.ok,
             prompt: r.question,
-            subHtml: `<strong>${GKCore.esc(r.userAns)}</strong>${r.ok ? "" : ` · Đáp án: <strong>${GKCore.esc(r.answer)}</strong>`}`,
+            subHtml: `<strong>${GKCore.renderRichText(r.userAns)}</strong>${r.ok ? "" : ` · Đáp án: <strong>${GKCore.renderRichText(r.answer)}</strong>`}`,
             pill: GKCore.formatSec(r.timeSec)
           })),
           reportText,

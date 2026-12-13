@@ -94,7 +94,7 @@ const runFill = (() => {
   }
 
   function formatSentenceHtml(sentence, fillText, stateCls, glossMap) {
-    const safeFill = fillText ? GKCore.esc(fillText) : "______";
+    const safeFill = fillText ? GKCore.renderRichText(fillText) : "______";
     const blankCls = `gk-blank ${fillText ? "" : "is-empty"} ${stateCls || ""}`.trim();
     const parts = sentence.split(/_{2,}/);
     if (parts.length < 2) {
@@ -200,7 +200,7 @@ const runFill = (() => {
                   } else if (c === selectedChoice) {
                     cls += " is-selected";
                   }
-                  return `<button type="button" class="${cls}" data-fill-choice="${i}" ${checked ? "disabled" : ""}>${GKCore.esc(c)}</button>`;
+                  return `<button type="button" class="${cls}" data-fill-choice="${i}" ${checked ? "disabled" : ""}>${GKCore.renderRichText(c)}</button>`;
                 })
                 .join("")}
             </div>
@@ -235,8 +235,8 @@ const runFill = (() => {
             <div class="gk-fb ${checked.ok ? "is-ok" : "is-err"}" role="status">
               <div class="gk-fb-body">
                 <div class="gk-fb-title">${checked.ok ? "Chính xác!" : "Chưa đúng"}</div>
-                ${checked.ok ? "" : `<div class="gk-fb-ans">Đáp án: ${GKCore.esc(q.answer)}</div>`}
-                ${q.explain ? `<div class="gk-fb-explain">${GKCore.esc(q.explain)}</div>` : ""}
+                ${checked.ok ? "" : `<div class="gk-fb-ans">Đáp án: ${GKCore.renderRichText(q.answer)}</div>`}
+                ${q.explain ? `<div class="gk-fb-explain">${GKCore.renderRichText(q.explain)}</div>` : ""}
               </div>
             </div>
           `
@@ -249,7 +249,7 @@ const runFill = (() => {
             <main class="gk-main">
               <div class="gk-prompt-wrap">
                 <p class="gk-sentence">${formatSentenceHtml(q.sentence, blankValue, blankState, q.gloss || opts.gloss)}</p>
-                ${q.hint ? `<p class="gk-subtext">${GKCore.esc(q.hint)}</p>` : ""}
+                ${q.hint ? `<p class="gk-subtext">${GKCore.renderRichText(q.hint)}</p>` : ""}
               </div>
 
               ${inputAreaHtml}

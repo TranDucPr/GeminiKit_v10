@@ -185,7 +185,7 @@ const runMatch = (() => {
                 data-id="${p.id}"
                 aria-pressed="${selected.left === p.id}"
                 ${matchedIds.has(p.id) ? "disabled" : ""}
-              >${GKCore.esc(p.left)}</button>
+              >${GKCore.renderRichText(p.left)}</button>
             `
           )
           .join("");
@@ -200,7 +200,7 @@ const runMatch = (() => {
                 data-id="${p.id}"
                 aria-pressed="${selected.right === p.id}"
                 ${matchedIds.has(p.id) ? "disabled" : ""}
-              >${GKCore.esc(p.right)}</button>
+              >${GKCore.renderRichText(p.right)}</button>
             `
           )
           .join("");
@@ -254,7 +254,7 @@ const runMatch = (() => {
             return {
               ok: err === 0,
               prompt: p.left,
-              subHtml: `<strong>${GKCore.esc(p.right)}</strong>`,
+              subHtml: `<strong>${GKCore.renderRichText(p.right)}</strong>`,
               pill: err === 0 ? "Chuẩn" : `Nhầm ${err}`
             };
           }),

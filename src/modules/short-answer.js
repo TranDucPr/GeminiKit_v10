@@ -134,9 +134,9 @@ const runShortAnswer = (() => {
               <div class="gk-sa-card ${it.value.trim() ? "is-filled" : ""}" data-sa-card="${it.id}">
                 <label for="gk-sa-input-${it.id}" class="gk-sa-label">
                   ${isSingle ? "" : `<span class="gk-sa-num" aria-hidden="true">${i + 1}</span>`}
-                  <span class="gk-sa-q">${GKCore.esc(it.q)}</span>
+                  <span class="gk-sa-q">${GKCore.renderRichText(it.q, opts.gloss)}</span>
                 </label>
-                ${it.hint ? `<div class="gk-sa-hint">${GKCore.esc(it.hint)}</div>` : ""}
+                ${it.hint ? `<div class="gk-sa-hint">${GKCore.renderRichText(it.hint)}</div>` : ""}
                 <textarea
                   id="gk-sa-input-${it.id}"
                   class="gk-textarea"
@@ -172,6 +172,7 @@ const runShortAnswer = (() => {
         `;
 
         GKCore.bindTopBar(mount);
+        GKCore.bindGloss(mount);
 
         const areas = mount.querySelectorAll("[data-sa-id]");
         areas.forEach((ta) => {

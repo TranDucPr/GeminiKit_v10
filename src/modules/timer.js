@@ -241,9 +241,9 @@ const runTimer = (() => {
 
             <main class="gk-main">
               <div class="gk-prompt-wrap">
-                ${cfg.title ? `<h1 class="gk-timer-title">${GKCore.esc(cfg.title)}</h1>` : ""}
+                ${cfg.title ? `<h1 class="gk-timer-title">${GKCore.renderRichText(cfg.title)}</h1>` : ""}
                 <div id="gk-timer-clock" class="gk-timer-clock ${isWarn ? "is-warn" : ""} ${isDone ? "is-done" : ""}" aria-live="off">${formatClock(cur, isCountdown)}</div>
-                ${cfg.task ? `<p class="gk-timer-task">${GKCore.esc(cfg.task)}</p>` : ""}
+                ${cfg.task ? `<p class="gk-timer-task">${GKCore.renderRichText(cfg.task)}</p>` : ""}
               </div>
             </main>
 

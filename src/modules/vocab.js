@@ -185,7 +185,7 @@ const runVocab = (() => {
 
             <main class="gk-main">
               <div class="gk-prompt-wrap">
-                <h1 class="gk-prompt"${q.speakOnPrompt ? ` lang="en"` : ""}>${GKCore.esc(q.prompt)}</h1>
+                <h1 class="gk-prompt"${q.speakOnPrompt ? ` lang="en"` : ""}>${GKCore.renderRichText(q.prompt)}</h1>
                 ${q.speakOnPrompt && q.ipa ? `<div class="gk-fc-ipa">${GKCore.esc(q.ipa)}</div>` : ""}
               </div>
 

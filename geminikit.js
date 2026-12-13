@@ -574,15 +574,96 @@
       return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     }
 
-    function renderRichText(str, glossMap) {
-      const raw = String(str == null ? "" : str);
+    /* =====================================================================
+     * 2B. HIỂN THỊ CÔNG THỨC TOÁN MARKDOWN (KaTeX lazy-load từ jsDelivr)
+     * ===================================================================== */
+    const KATEX_CSS = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css";
+    const KATEX_JS = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js";
+    let katexPromise = null;
+
+    function ensureKatex() {
+      if (typeof window === "undefined" || typeof document === "undefined") return Promise.resolve(false);
+      if (window.katex && typeof window.katex.renderToString === "function") return Promise.resolve(true);
+      if (katexPromise) return katexPromise;
+
+      katexPromise = new Promise((resolve) => {
+        if (document.head && !document.querySelector(`link[href="${KATEX_CSS}"]`)) {
+          const link = document.createElement("link");
+          link.rel = "stylesheet";
+          link.href = KATEX_CSS;
+          document.head.appendChild(link);
+        }
+
+        const existing = document.querySelector(`script[src="${KATEX_JS}"]`);
+        if (existing) {
+          existing.addEventListener("load", () => resolve(Boolean(window.katex)), { once: true });
+          existing.addEventListener("error", () => resolve(false), { once: true });
+          return;
+        }
+
+        const script = document.createElement("script");
+        script.src = KATEX_JS;
+        script.async = true;
+        script.onload = () => {
+          hydrateMathNodes();
+          resolve(Boolean(window.katex));
+        };
+        script.onerror = () => resolve(false);
+        (document.head || document.body).appendChild(script);
+      });
+
+      return katexPromise;
+    }
+
+    function renderLatexString(tex, displayMode) {
+      if (typeof window !== "undefined" && window.katex && typeof window.katex.renderToString === "function") {
+        try {
+          return window.katex.renderToString(tex, {
+            displayMode: Boolean(displayMode),
+            throwOnError: false,
+            strict: false,
+            trust: false
+          });
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    function hydrateMathNodes(scope) {
+      if (typeof document === "undefined" || !window.katex) return;
+      const root = scope || document;
+      root.querySelectorAll(".gk-math[data-math]").forEach((el) => {
+        if (el.getAttribute("data-rendered") === "1") return;
+        const tex = el.getAttribute("data-math") || "";
+        const displayMode = el.getAttribute("data-display") === "1";
+        const html = renderLatexString(tex, displayMode);
+        if (html !== null) {
+          el.innerHTML = html;
+          el.setAttribute("data-rendered", "1");
+        }
+      });
+    }
+
+    function mathNodeHtml(tex, displayMode) {
+      const clean = String(tex || "").trim();
+      const rendered = renderLatexString(clean, displayMode);
+      const cls = displayMode ? "gk-math gk-math-display" : "gk-math";
+      if (rendered !== null) {
+        return `<span class="${cls}" data-rendered="1">${rendered}</span>`;
+      }
+      ensureKatex();
+      return `<span class="${cls}" data-math="${esc(clean)}" data-display="${displayMode ? "1" : "0"}">${esc(clean)}</span>`;
+    }
+
+    function renderInlineGlossAndText(chunk, glossMap) {
+      if (!chunk) return "";
       const parts = [];
       const inlineRe = /\[([^\]|]+)\|([^\]]+)\]/g;
       let last = 0;
       let m;
 
-      const pushPlain = (chunk) => {
-        if (!chunk) return;
+      const pushPlain = (sub) => {
+        if (!sub) return;
         if (glossMap && typeof glossMap === "object") {
           const keys = Object.keys(glossMap)
             .filter((k) => k && glossMap[k])
@@ -591,28 +672,62 @@
             const re = new RegExp(`\\b(${keys.map(escapeRegex).join("|")})\\b`, "gi");
             let subLast = 0;
             let sm;
-            while ((sm = re.exec(chunk))) {
-              if (sm.index > subLast) parts.push(esc(chunk.slice(subLast, sm.index)));
+            while ((sm = re.exec(sub))) {
+              if (sm.index > subLast) parts.push(esc(sub.slice(subLast, sm.index)));
               const matched = sm[1];
               const foundKey = keys.find((k) => k.toLowerCase() === matched.toLowerCase());
               const meaning = foundKey ? glossMap[foundKey] : "";
               parts.push(glossSpanHtml(matched, meaning));
               subLast = sm.index + matched.length;
             }
-            if (subLast < chunk.length) parts.push(esc(chunk.slice(subLast)));
+            if (subLast < sub.length) parts.push(esc(sub.slice(subLast)));
             return;
           }
         }
-        parts.push(esc(chunk));
+        parts.push(esc(sub));
       };
 
-      while ((m = inlineRe.exec(raw))) {
-        pushPlain(raw.slice(last, m.index));
+      while ((m = inlineRe.exec(chunk))) {
+        pushPlain(chunk.slice(last, m.index));
         parts.push(glossSpanHtml(m[1].trim(), m[2].trim()));
         last = m.index + m[0].length;
       }
-      pushPlain(raw.slice(last));
+      pushPlain(chunk.slice(last));
       return parts.join("");
+    }
+
+    function renderRichText(str, glossMap) {
+      const raw = String(str == null ? "" : str);
+      if (!raw) return "";
+
+      // Hỗ trợ đầy đủ cú pháp toán Markdown: $$...$$, \[...\], \(...\), $...$ và \$ thoát ký tự
+      const mathRe = /\\\$|\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$(?!\s)((?:\\.|[^$\\])+?)(?<!\s)\$(?!\d)/g;
+      const out = [];
+      let last = 0;
+      let m;
+
+      while ((m = mathRe.exec(raw))) {
+        if (m.index > last) {
+          out.push(renderInlineGlossAndText(raw.slice(last, m.index), glossMap));
+        }
+        if (m[0] === "\\$") {
+          out.push("$");
+        } else if (m[1] !== undefined) {
+          out.push(mathNodeHtml(m[1], true));
+        } else if (m[2] !== undefined) {
+          out.push(mathNodeHtml(m[2], true));
+        } else if (m[3] !== undefined) {
+          out.push(mathNodeHtml(m[3], false));
+        } else if (m[4] !== undefined) {
+          out.push(mathNodeHtml(m[4], false));
+        }
+        last = m.index + m[0].length;
+      }
+
+      if (last < raw.length) {
+        out.push(renderInlineGlossAndText(raw.slice(last), glossMap));
+      }
+      return out.join("");
     }
 
     function glossSpanHtml(word, meaning) {
@@ -2057,6 +2172,32 @@
         }
 
         /* ===========================================================
+         * MATH (KaTeX Markdown Formulas)
+         * =========================================================== */
+        .gk-math {
+          display: inline-block;
+          vertical-align: middle;
+          line-height: 1.2;
+        }
+
+        .gk-math-display {
+          display: block;
+          margin: 8px 0;
+          overflow-x: auto;
+          max-width: 100%;
+          text-align: center;
+        }
+
+        .gk-math .katex {
+          font-size: 1.05em;
+          color: inherit;
+        }
+
+        .gk-math-display .katex-display {
+          margin: 0.25em 0;
+        }
+
+        /* ===========================================================
          * PACK (Multi-App Lesson Tabs)
          * =========================================================== */
         .gk-pack-shell {
@@ -2393,7 +2534,7 @@
               <div class="gk-row-left">
                 <span class="gk-dot ${r.ok ? "is-ok" : "is-err"}" aria-hidden="true">${r.ok ? "✓" : "✗"}</span>
                 <div class="gk-row-info">
-                  <div class="gk-row-prompt">${esc(r.prompt)}</div>
+                  <div class="gk-row-prompt">${renderRichText(r.prompt)}</div>
                   <div class="gk-row-sub">${r.subHtml || ""}</div>
                 </div>
               </div>
@@ -2709,7 +2850,7 @@
 
               <main class="gk-main">
                 <div class="gk-prompt-wrap">
-                  <h1 class="gk-prompt"${q.speakOnPrompt ? ` lang="en"` : ""}>${GKCore.esc(q.prompt)}</h1>
+                  <h1 class="gk-prompt"${q.speakOnPrompt ? ` lang="en"` : ""}>${GKCore.renderRichText(q.prompt)}</h1>
                   ${q.speakOnPrompt && q.ipa ? `<div class="gk-fc-ipa">${GKCore.esc(q.ipa)}</div>` : ""}
                 </div>
 
@@ -2963,13 +3104,13 @@
                     aria-label="Lật thẻ flashcard"
                   >
                     <span class="gk-fc-face gk-fc-front">
-                      <span class="gk-prompt"${frontIsEn ? ` lang="en"` : ""}>${GKCore.esc(card.front)}</span>
+                      <span class="gk-prompt"${frontIsEn ? ` lang="en"` : ""}>${GKCore.renderRichText(card.front)}</span>
                       ${card.ipa ? `<span class="gk-fc-ipa">${GKCore.esc(card.ipa)}</span>` : ""}
                     </span>
 
                     <span class="gk-fc-face gk-fc-back">
-                      <span class="gk-prompt">${GKCore.esc(card.back)}</span>
-                      ${card.example ? `<span class="gk-fc-example">${GKCore.esc(card.example)}</span>` : ""}
+                      <span class="gk-prompt">${GKCore.renderRichText(card.back)}</span>
+                      ${card.example ? `<span class="gk-fc-example">${GKCore.renderRichText(card.example)}</span>` : ""}
                     </span>
                   </button>
                 </div>
@@ -3013,7 +3154,7 @@
             rows: results.map((r) => ({
               ok: r.knew,
               prompt: r.card.front,
-              subHtml: `<strong>${GKCore.esc(r.card.back)}</strong>${r.card.ipa ? ` · ${GKCore.esc(r.card.ipa)}` : ""}`,
+              subHtml: `<strong>${GKCore.renderRichText(r.card.back)}</strong>${r.card.ipa ? ` · ${GKCore.esc(r.card.ipa)}` : ""}`,
               pill: r.knew ? "Đã nhớ" : "Cần ôn"
             })),
             reportText,
@@ -3556,7 +3697,7 @@
                   data-id="${p.id}"
                   aria-pressed="${selected.left === p.id}"
                   ${matchedIds.has(p.id) ? "disabled" : ""}
-                >${GKCore.esc(p.left)}</button>
+                >${GKCore.renderRichText(p.left)}</button>
               `
             )
             .join("");
@@ -3571,7 +3712,7 @@
                   data-id="${p.id}"
                   aria-pressed="${selected.right === p.id}"
                   ${matchedIds.has(p.id) ? "disabled" : ""}
-                >${GKCore.esc(p.right)}</button>
+                >${GKCore.renderRichText(p.right)}</button>
               `
             )
             .join("");
@@ -3625,7 +3766,7 @@
               return {
                 ok: err === 0,
                 prompt: p.left,
-                subHtml: `<strong>${GKCore.esc(p.right)}</strong>`,
+                subHtml: `<strong>${GKCore.renderRichText(p.right)}</strong>`,
                 pill: err === 0 ? "Chuẩn" : `Nhầm ${err}`
               };
             }),
@@ -3811,7 +3952,7 @@
                   ${checked ? "disabled" : ""}
                 >
                   <span class="gk-opt-key" aria-hidden="true">${i + 1}</span>
-                  <span class="gk-opt-text">${GKCore.esc(opt)}</span>
+                  <span class="gk-opt-text">${GKCore.renderRichText(opt)}</span>
                 </button>
               `;
             })
@@ -3829,8 +3970,8 @@
               <div class="gk-fb ${checked.ok ? "is-ok" : "is-err"}" role="status">
                 <div class="gk-fb-body">
                   <div class="gk-fb-title">${checked.ok ? "Chính xác!" : "Chưa đúng"}</div>
-                  ${checked.ok ? "" : `<div class="gk-fb-ans">Đáp án đúng: ${GKCore.esc(q.options[q.answerIdx])}</div>`}
-                  ${q.explain ? `<div class="gk-fb-explain">${GKCore.esc(q.explain)}</div>` : ""}
+                  ${checked.ok ? "" : `<div class="gk-fb-ans">Đáp án đúng: ${GKCore.renderRichText(q.options[q.answerIdx])}</div>`}
+                  ${q.explain ? `<div class="gk-fb-explain">${GKCore.renderRichText(q.explain)}</div>` : ""}
                 </div>
               </div>
             `
@@ -3904,7 +4045,7 @@
             rows: results.map((r) => ({
               ok: r.ok,
               prompt: r.question,
-              subHtml: `<strong>${GKCore.esc(r.userAns)}</strong>${r.ok ? "" : ` · Đáp án: <strong>${GKCore.esc(r.answer)}</strong>`}`,
+              subHtml: `<strong>${GKCore.renderRichText(r.userAns)}</strong>${r.ok ? "" : ` · Đáp án: <strong>${GKCore.renderRichText(r.answer)}</strong>`}`,
               pill: GKCore.formatSec(r.timeSec)
             })),
             reportText,
@@ -4035,7 +4176,7 @@
     }
 
     function formatSentenceHtml(sentence, fillText, stateCls, glossMap) {
-      const safeFill = fillText ? GKCore.esc(fillText) : "______";
+      const safeFill = fillText ? GKCore.renderRichText(fillText) : "______";
       const blankCls = `gk-blank ${fillText ? "" : "is-empty"} ${stateCls || ""}`.trim();
       const parts = sentence.split(/_{2,}/);
       if (parts.length < 2) {
@@ -4141,7 +4282,7 @@
                     } else if (c === selectedChoice) {
                       cls += " is-selected";
                     }
-                    return `<button type="button" class="${cls}" data-fill-choice="${i}" ${checked ? "disabled" : ""}>${GKCore.esc(c)}</button>`;
+                    return `<button type="button" class="${cls}" data-fill-choice="${i}" ${checked ? "disabled" : ""}>${GKCore.renderRichText(c)}</button>`;
                   })
                   .join("")}
               </div>
@@ -4176,8 +4317,8 @@
               <div class="gk-fb ${checked.ok ? "is-ok" : "is-err"}" role="status">
                 <div class="gk-fb-body">
                   <div class="gk-fb-title">${checked.ok ? "Chính xác!" : "Chưa đúng"}</div>
-                  ${checked.ok ? "" : `<div class="gk-fb-ans">Đáp án: ${GKCore.esc(q.answer)}</div>`}
-                  ${q.explain ? `<div class="gk-fb-explain">${GKCore.esc(q.explain)}</div>` : ""}
+                  ${checked.ok ? "" : `<div class="gk-fb-ans">Đáp án: ${GKCore.renderRichText(q.answer)}</div>`}
+                  ${q.explain ? `<div class="gk-fb-explain">${GKCore.renderRichText(q.explain)}</div>` : ""}
                 </div>
               </div>
             `
@@ -4190,7 +4331,7 @@
               <main class="gk-main">
                 <div class="gk-prompt-wrap">
                   <p class="gk-sentence">${formatSentenceHtml(q.sentence, blankValue, blankState, q.gloss || opts.gloss)}</p>
-                  ${q.hint ? `<p class="gk-subtext">${GKCore.esc(q.hint)}</p>` : ""}
+                  ${q.hint ? `<p class="gk-subtext">${GKCore.renderRichText(q.hint)}</p>` : ""}
                 </div>
 
                 ${inputAreaHtml}
@@ -4584,9 +4725,9 @@
 
               <main class="gk-main">
                 <div class="gk-prompt-wrap">
-                  ${cfg.title ? `<h1 class="gk-timer-title">${GKCore.esc(cfg.title)}</h1>` : ""}
+                  ${cfg.title ? `<h1 class="gk-timer-title">${GKCore.renderRichText(cfg.title)}</h1>` : ""}
                   <div id="gk-timer-clock" class="gk-timer-clock ${isWarn ? "is-warn" : ""} ${isDone ? "is-done" : ""}" aria-live="off">${formatClock(cur, isCountdown)}</div>
-                  ${cfg.task ? `<p class="gk-timer-task">${GKCore.esc(cfg.task)}</p>` : ""}
+                  ${cfg.task ? `<p class="gk-timer-task">${GKCore.renderRichText(cfg.task)}</p>` : ""}
                 </div>
               </main>
 
@@ -4756,8 +4897,8 @@
                 >
                   <span class="gk-check-box" aria-hidden="true">${it.checked ? "✓" : ""}</span>
                   <span class="gk-check-body">
-                    <span class="gk-check-text">${GKCore.esc(it.text)}</span>
-                    ${it.note ? `<span class="gk-check-note">${GKCore.esc(it.note)}</span>` : ""}
+                    <span class="gk-check-text">${GKCore.renderRichText(it.text)}</span>
+                    ${it.note ? `<span class="gk-check-note">${GKCore.renderRichText(it.note)}</span>` : ""}
                   </span>
                 </button>
               `
@@ -4975,9 +5116,9 @@
                 <div class="gk-sa-card ${it.value.trim() ? "is-filled" : ""}" data-sa-card="${it.id}">
                   <label for="gk-sa-input-${it.id}" class="gk-sa-label">
                     ${isSingle ? "" : `<span class="gk-sa-num" aria-hidden="true">${i + 1}</span>`}
-                    <span class="gk-sa-q">${GKCore.esc(it.q)}</span>
+                    <span class="gk-sa-q">${GKCore.renderRichText(it.q, opts.gloss)}</span>
                   </label>
-                  ${it.hint ? `<div class="gk-sa-hint">${GKCore.esc(it.hint)}</div>` : ""}
+                  ${it.hint ? `<div class="gk-sa-hint">${GKCore.renderRichText(it.hint)}</div>` : ""}
                   <textarea
                     id="gk-sa-input-${it.id}"
                     class="gk-textarea"
@@ -5013,6 +5154,7 @@
           `;
 
           GKCore.bindTopBar(mount);
+          GKCore.bindGloss(mount);
 
           const areas = mount.querySelectorAll("[data-sa-id]");
           areas.forEach((ta) => {

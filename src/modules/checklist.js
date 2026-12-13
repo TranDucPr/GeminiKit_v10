@@ -122,8 +122,8 @@ const runChecklist = (() => {
               >
                 <span class="gk-check-box" aria-hidden="true">${it.checked ? "✓" : ""}</span>
                 <span class="gk-check-body">
-                  <span class="gk-check-text">${GKCore.esc(it.text)}</span>
-                  ${it.note ? `<span class="gk-check-note">${GKCore.esc(it.note)}</span>` : ""}
+                  <span class="gk-check-text">${GKCore.renderRichText(it.text)}</span>
+                  ${it.note ? `<span class="gk-check-note">${GKCore.renderRichText(it.note)}</span>` : ""}
                 </span>
               </button>
             `

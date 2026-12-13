@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="vi">
-
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,8 +7,7 @@
   <title>GeminiKit — Bộ Mini-App Học Tập cho Gemini Canvas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=JetBrains+Mono:wght@500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=JetBrains+Mono:wght@500;600&display=swap">
   <style>
     :root {
       color-scheme: light dark;
@@ -46,9 +44,7 @@
       --dm-code-text: #E3E3E3;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -311,7 +307,6 @@
     }
   </style>
 </head>
-
 <body>
   <header class="dm-header">
     <div class="dm-header-inner">
@@ -354,8 +349,7 @@
 
         <div class="dm-field">
           <label for="repo-input">GitHub Repo (user/repo@branch)</label>
-          <input id="repo-input" class="dm-input" type="text" value="TranDucPr/GeminiKit@main" spellcheck="false"
-            autocomplete="off">
+          <input id="repo-input" class="dm-input" type="text" value="TranDucPr/GeminiKit@main" spellcheck="false" autocomplete="off">
         </div>
 
         <pre class="dm-code"><code id="snippet-code"></code></pre>
@@ -366,12 +360,10 @@
       <div class="dm-panel">
         <h2>Tạo Gemini Gem tự động gọi kit</h2>
         <p class="dm-desc">
-          Dán prompt hướng dẫn vào phần <strong>Instructions</strong> của Gemini Gem (hoặc dán đầu cuộc trò chuyện). Sau
-          đó chỉ cần nhắn: <em>"Cho mình học 8 từ IELTS về công nghệ bằng flashcard"</em>.
+          Dán prompt hướng dẫn vào phần <strong>Instructions</strong> của Gemini Gem (hoặc dán đầu cuộc trò chuyện). Sau đó chỉ cần nhắn: <em>"Cho mình học 8 từ IELTS về công nghệ bằng flashcard"</em>.
         </p>
         <button id="copy-gem-prompt" type="button" class="dm-btn dm-btn-blue">Sao chép Prompt cho Gemini Gem</button>
-        <span id="demo-status" role="status"
-          style="font-size:12px;font-weight:800;color:var(--dm-blue-text);min-height:16px;"></span>
+        <span id="demo-status" role="status" style="font-size:12px;font-weight:800;color:var(--dm-blue-text);min-height:16px;"></span>
       </div>
     </aside>
   </main>
@@ -597,14 +589,14 @@ Quy tắc:
             await navigator.clipboard.writeText(text);
             ok = true;
           }
-        } catch (_) { }
+        } catch (_) {}
         if (!ok) {
           const ta = document.createElement("textarea");
           ta.value = text;
           ta.style.cssText = "position:fixed;opacity:0;";
           document.body.appendChild(ta);
           ta.select();
-          try { ok = document.execCommand("copy"); } catch (_) { }
+          try { ok = document.execCommand("copy"); } catch (_) {}
           ta.remove();
         }
         statusEl.textContent = ok ? msg : "Không thể sao chép tự động, vui lòng bôi đen copy.";
@@ -629,5 +621,4 @@ Quy tắc:
     })();
   </script>
 </body>
-
 </html>

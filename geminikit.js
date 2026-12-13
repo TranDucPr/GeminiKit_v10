@@ -2838,7 +2838,7 @@
               <div class="gk-fb ${checked.ok ? "is-ok" : "is-err"}" role="status">
                 <div class="gk-fb-body">
                   <div class="gk-fb-title">${checked.ok ? "Chính xác!" : "Chưa đúng"}</div>
-                  ${checked.ok ? "" : `<div class="gk-fb-ans">${GKCore.esc(q.answer)}</div>`}
+                  ${checked.ok ? "" : `<div class="gk-fb-ans">${GKCore.renderRichText(q.answer)}</div>`}
                 </div>
               </div>
             `
@@ -2851,7 +2851,7 @@
               <main class="gk-main">
                 <div class="gk-prompt-wrap">
                   <h1 class="gk-prompt"${q.speakOnPrompt ? ` lang="en"` : ""}>${GKCore.renderRichText(q.prompt)}</h1>
-                  ${q.speakOnPrompt && q.ipa ? `<div class="gk-fc-ipa">${GKCore.esc(q.ipa)}</div>` : ""}
+                  ${q.speakOnPrompt && q.ipa ? `<div class="gk-fc-ipa">${GKCore.renderRichText(q.ipa)}</div>` : ""}
                 </div>
 
                 <div class="gk-input-wrap">
@@ -2937,7 +2937,7 @@
             rows: results.map((r) => ({
               ok: r.ok,
               prompt: r.prompt,
-              subHtml: `<strong>${GKCore.esc(r.userAns || "—")}</strong>${r.ok ? "" : ` · Đáp án: <strong>${GKCore.esc(r.answer)}</strong>`}`,
+              subHtml: `<strong>${GKCore.renderRichText(r.userAns || "—")}</strong>${r.ok ? "" : ` · Đáp án: <strong>${GKCore.renderRichText(r.answer)}</strong>`}`,
               pill: GKCore.formatSec(r.timeSec)
             })),
             reportText,
@@ -3105,7 +3105,7 @@
                   >
                     <span class="gk-fc-face gk-fc-front">
                       <span class="gk-prompt"${frontIsEn ? ` lang="en"` : ""}>${GKCore.renderRichText(card.front)}</span>
-                      ${card.ipa ? `<span class="gk-fc-ipa">${GKCore.esc(card.ipa)}</span>` : ""}
+                      ${card.ipa ? `<span class="gk-fc-ipa">${GKCore.renderRichText(card.ipa)}</span>` : ""}
                     </span>
 
                     <span class="gk-fc-face gk-fc-back">
@@ -3154,7 +3154,7 @@
             rows: results.map((r) => ({
               ok: r.knew,
               prompt: r.card.front,
-              subHtml: `<strong>${GKCore.renderRichText(r.card.back)}</strong>${r.card.ipa ? ` · ${GKCore.esc(r.card.ipa)}` : ""}`,
+              subHtml: `<strong>${GKCore.renderRichText(r.card.back)}</strong>${r.card.ipa ? ` · ${GKCore.renderRichText(r.card.ipa)}` : ""}`,
               pill: r.knew ? "Đã nhớ" : "Cần ôn"
             })),
             reportText,
@@ -3359,7 +3359,7 @@
             ? pickedIds
                 .map((id) => {
                   const tok = byId.get(id);
-                  return `<button type="button" class="gk-chip ${chipState}" data-remove-id="${id}" ${checked ? "disabled" : ""}>${GKCore.esc(tok.text)}</button>`;
+                  return `<button type="button" class="gk-chip ${chipState}" data-remove-id="${id}" ${checked ? "disabled" : ""}>${GKCore.renderRichText(tok.text)}</button>`;
                 })
                 .join("")
             : "";
@@ -3367,7 +3367,7 @@
           const bankHtml = bank
             .map((tok) => {
               const used = pickedIds.includes(tok.id);
-              return `<button type="button" class="gk-chip ${used ? "is-used" : ""}" data-pick-id="${tok.id}" ${used || checked ? "disabled" : ""} ${used ? 'aria-hidden="true" tabindex="-1"' : ""}>${GKCore.esc(tok.text)}</button>`;
+              return `<button type="button" class="gk-chip ${used ? "is-used" : ""}" data-pick-id="${tok.id}" ${used || checked ? "disabled" : ""} ${used ? 'aria-hidden="true" tabindex="-1"' : ""}>${GKCore.renderRichText(tok.text)}</button>`;
             })
             .join("");
 
@@ -3383,8 +3383,8 @@
               <div class="gk-fb ${checked.ok ? "is-ok" : "is-err"}" role="status">
                 <div class="gk-fb-body">
                   <div class="gk-fb-title">${checked.ok ? "Chuẩn xác!" : "Chưa đúng rồi"}</div>
-                  ${checked.ok ? "" : `<div class="gk-fb-ans">${GKCore.esc(q.answer)}</div>`}
-                  ${q.explain ? `<div class="gk-fb-explain">${GKCore.esc(q.explain)}</div>` : ""}
+                  ${checked.ok ? "" : `<div class="gk-fb-ans">${GKCore.renderRichText(q.answer)}</div>`}
+                  ${q.explain ? `<div class="gk-fb-explain">${GKCore.renderRichText(q.explain)}</div>` : ""}
                 </div>
               </div>
             `
@@ -3475,7 +3475,7 @@
             rows: results.map((r) => ({
               ok: r.ok,
               prompt: r.prompt,
-              subHtml: `<strong>${GKCore.esc(r.userAns)}</strong>${r.ok ? "" : ` · Đáp án: <strong>${GKCore.esc(r.answer)}</strong>`}`,
+              subHtml: `<strong>${GKCore.renderRichText(r.userAns)}</strong>${r.ok ? "" : ` · Đáp án: <strong>${GKCore.renderRichText(r.answer)}</strong>`}`,
               pill: GKCore.formatSec(r.timeSec)
             })),
             reportText,
@@ -4429,7 +4429,7 @@
             rows: results.map((r) => ({
               ok: r.ok,
               prompt: r.prompt,
-              subHtml: `<strong>${GKCore.esc(r.userAns)}</strong>${r.ok ? "" : ` · Đáp án: <strong>${GKCore.esc(r.answer)}</strong>`}`,
+              subHtml: `<strong>${GKCore.renderRichText(r.userAns)}</strong>${r.ok ? "" : ` · Đáp án: <strong>${GKCore.renderRichText(r.answer)}</strong>`}`,
               pill: GKCore.formatSec(r.timeSec)
             })),
             reportText,
@@ -4914,7 +4914,7 @@
               ${GKCore.topBarHtml(pct, `${done}/${total}`)}
 
               <main class="gk-main">
-                ${cfg.title ? `<h1 class="gk-section-title">${GKCore.esc(cfg.title)}</h1>` : ""}
+                ${cfg.title ? `<h1 class="gk-section-title">${GKCore.renderRichText(cfg.title)}</h1>` : ""}
                 <div class="gk-checklist" role="group" aria-label="${GKCore.esc(cfg.title || "Checklist")}">
                   ${listHtml}
                 </div>
@@ -5139,7 +5139,7 @@
               ${GKCore.topBarHtml(pct, `${answered}/${total}`)}
 
               <main class="gk-main">
-                ${cfg.title ? `<h1 class="gk-section-title">${GKCore.esc(cfg.title)}</h1>` : ""}
+                ${cfg.title ? `<h1 class="gk-section-title">${GKCore.renderRichText(cfg.title)}</h1>` : ""}
                 <div class="gk-sa-list">${cardsHtml}</div>
               </main>
 
@@ -5438,7 +5438,7 @@
               }
 
               const punctHtml = tok.punct ? `<span class="gk-fix-punct">${GKCore.esc(tok.punct)}</span>` : "";
-              return `<span class="gk-fix-unit"><button type="button" class="${cls}" data-fix-idx="${i}" aria-pressed="${!checked && i === selectedTokenIdx}" ${checked ? "disabled" : ""}>${GKCore.esc(label)}</button>${punctHtml}</span>`;
+              return `<span class="gk-fix-unit"><button type="button" class="${cls}" data-fix-idx="${i}" aria-pressed="${!checked && i === selectedTokenIdx}" ${checked ? "disabled" : ""}>${GKCore.renderRichText(label)}</button>${punctHtml}</span>`;
             })
             .join(" ");
 
@@ -5456,7 +5456,7 @@
                       } else if (c === selectedChoice) {
                         cls += " is-selected";
                       }
-                      return `<button type="button" class="${cls}" data-fix-choice="${i}" ${checked ? "disabled" : ""}>${GKCore.esc(c)}</button>`;
+                      return `<button type="button" class="${cls}" data-fix-choice="${i}" ${checked ? "disabled" : ""}>${GKCore.renderRichText(c)}</button>`;
                     })
                     .join("")}
                 </div>
@@ -5495,8 +5495,8 @@
               <div class="gk-fb ${checked.ok ? "is-ok" : "is-err"}" role="status">
                 <div class="gk-fb-body">
                   <div class="gk-fb-title">${checked.ok ? "Chính xác!" : "Chưa đúng"}</div>
-                  ${checked.ok ? "" : `<div class="gk-fb-ans">${GKCore.esc(q.wrong)} → <strong>${GKCore.esc(primaryAnswer(q.answer))}</strong></div>`}
-                  ${q.explain ? `<div class="gk-fb-explain">${GKCore.esc(q.explain)}</div>` : ""}
+                  ${checked.ok ? "" : `<div class="gk-fb-ans">${GKCore.renderRichText(q.wrong)} → <strong>${GKCore.renderRichText(primaryAnswer(q.answer))}</strong></div>`}
+                  ${q.explain ? `<div class="gk-fb-explain">${GKCore.renderRichText(q.explain)}</div>` : ""}
                 </div>
               </div>
             `
@@ -5613,8 +5613,8 @@
               ok: r.ok,
               prompt: r.prompt,
               subHtml: r.ok
-                ? `<strong>${GKCore.esc(r.wrong)} → ${GKCore.esc(r.answer)}</strong>`
-                : `Bạn sửa: <strong>${GKCore.esc(r.chosenText)} → ${GKCore.esc(r.userFix)}</strong> · Đúng: <strong>${GKCore.esc(r.wrong)} → ${GKCore.esc(r.answer)}</strong>`,
+                ? `<strong>${GKCore.renderRichText(r.wrong)} → ${GKCore.renderRichText(r.answer)}</strong>`
+                : `Bạn sửa: <strong>${GKCore.renderRichText(r.chosenText)} → ${GKCore.renderRichText(r.userFix)}</strong> · Đúng: <strong>${GKCore.renderRichText(r.wrong)} → ${GKCore.renderRichText(r.answer)}</strong>`,
               pill: GKCore.formatSec(r.timeSec)
             })),
             reportText,

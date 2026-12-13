@@ -134,7 +134,7 @@ const runFlashcard = (() => {
                 >
                   <span class="gk-fc-face gk-fc-front">
                     <span class="gk-prompt"${frontIsEn ? ` lang="en"` : ""}>${GKCore.renderRichText(card.front)}</span>
-                    ${card.ipa ? `<span class="gk-fc-ipa">${GKCore.esc(card.ipa)}</span>` : ""}
+                    ${card.ipa ? `<span class="gk-fc-ipa">${GKCore.renderRichText(card.ipa)}</span>` : ""}
                   </span>
 
                   <span class="gk-fc-face gk-fc-back">
@@ -183,7 +183,7 @@ const runFlashcard = (() => {
           rows: results.map((r) => ({
             ok: r.knew,
             prompt: r.card.front,
-            subHtml: `<strong>${GKCore.renderRichText(r.card.back)}</strong>${r.card.ipa ? ` · ${GKCore.esc(r.card.ipa)}` : ""}`,
+            subHtml: `<strong>${GKCore.renderRichText(r.card.back)}</strong>${r.card.ipa ? ` · ${GKCore.renderRichText(r.card.ipa)}` : ""}`,
             pill: r.knew ? "Đã nhớ" : "Cần ôn"
           })),
           reportText,

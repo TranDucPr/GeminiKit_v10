@@ -168,7 +168,7 @@ const runScramble = (() => {
           ? pickedIds
               .map((id) => {
                 const tok = byId.get(id);
-                return `<button type="button" class="gk-chip ${chipState}" data-remove-id="${id}" ${checked ? "disabled" : ""}>${GKCore.esc(tok.text)}</button>`;
+                return `<button type="button" class="gk-chip ${chipState}" data-remove-id="${id}" ${checked ? "disabled" : ""}>${GKCore.renderRichText(tok.text)}</button>`;
               })
               .join("")
           : "";
@@ -176,7 +176,7 @@ const runScramble = (() => {
         const bankHtml = bank
           .map((tok) => {
             const used = pickedIds.includes(tok.id);
-            return `<button type="button" class="gk-chip ${used ? "is-used" : ""}" data-pick-id="${tok.id}" ${used || checked ? "disabled" : ""} ${used ? 'aria-hidden="true" tabindex="-1"' : ""}>${GKCore.esc(tok.text)}</button>`;
+            return `<button type="button" class="gk-chip ${used ? "is-used" : ""}" data-pick-id="${tok.id}" ${used || checked ? "disabled" : ""} ${used ? 'aria-hidden="true" tabindex="-1"' : ""}>${GKCore.renderRichText(tok.text)}</button>`;
           })
           .join("");
 
@@ -192,8 +192,8 @@ const runScramble = (() => {
             <div class="gk-fb ${checked.ok ? "is-ok" : "is-err"}" role="status">
               <div class="gk-fb-body">
                 <div class="gk-fb-title">${checked.ok ? "Chuẩn xác!" : "Chưa đúng rồi"}</div>
-                ${checked.ok ? "" : `<div class="gk-fb-ans">${GKCore.esc(q.answer)}</div>`}
-                ${q.explain ? `<div class="gk-fb-explain">${GKCore.esc(q.explain)}</div>` : ""}
+                ${checked.ok ? "" : `<div class="gk-fb-ans">${GKCore.renderRichText(q.answer)}</div>`}
+                ${q.explain ? `<div class="gk-fb-explain">${GKCore.renderRichText(q.explain)}</div>` : ""}
               </div>
             </div>
           `
@@ -284,7 +284,7 @@ const runScramble = (() => {
           rows: results.map((r) => ({
             ok: r.ok,
             prompt: r.prompt,
-            subHtml: `<strong>${GKCore.esc(r.userAns)}</strong>${r.ok ? "" : ` · Đáp án: <strong>${GKCore.esc(r.answer)}</strong>`}`,
+            subHtml: `<strong>${GKCore.renderRichText(r.userAns)}</strong>${r.ok ? "" : ` · Đáp án: <strong>${GKCore.renderRichText(r.answer)}</strong>`}`,
             pill: GKCore.formatSec(r.timeSec)
           })),
           reportText,

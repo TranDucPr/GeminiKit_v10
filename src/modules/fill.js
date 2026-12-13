@@ -347,7 +347,7 @@ const runFill = (() => {
           rows: results.map((r) => ({
             ok: r.ok,
             prompt: r.prompt,
-            subHtml: `<strong>${GKCore.esc(r.userAns)}</strong>${r.ok ? "" : ` · Đáp án: <strong>${GKCore.esc(r.answer)}</strong>`}`,
+            subHtml: `<strong>${GKCore.renderRichText(r.userAns)}</strong>${r.ok ? "" : ` · Đáp án: <strong>${GKCore.renderRichText(r.answer)}</strong>`}`,
             pill: GKCore.formatSec(r.timeSec)
           })),
           reportText,

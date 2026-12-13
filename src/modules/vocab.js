@@ -173,7 +173,7 @@ const runVocab = (() => {
             <div class="gk-fb ${checked.ok ? "is-ok" : "is-err"}" role="status">
               <div class="gk-fb-body">
                 <div class="gk-fb-title">${checked.ok ? "Chính xác!" : "Chưa đúng"}</div>
-                ${checked.ok ? "" : `<div class="gk-fb-ans">${GKCore.esc(q.answer)}</div>`}
+                ${checked.ok ? "" : `<div class="gk-fb-ans">${GKCore.renderRichText(q.answer)}</div>`}
               </div>
             </div>
           `
@@ -186,7 +186,7 @@ const runVocab = (() => {
             <main class="gk-main">
               <div class="gk-prompt-wrap">
                 <h1 class="gk-prompt"${q.speakOnPrompt ? ` lang="en"` : ""}>${GKCore.renderRichText(q.prompt)}</h1>
-                ${q.speakOnPrompt && q.ipa ? `<div class="gk-fc-ipa">${GKCore.esc(q.ipa)}</div>` : ""}
+                ${q.speakOnPrompt && q.ipa ? `<div class="gk-fc-ipa">${GKCore.renderRichText(q.ipa)}</div>` : ""}
               </div>
 
               <div class="gk-input-wrap">
@@ -272,7 +272,7 @@ const runVocab = (() => {
           rows: results.map((r) => ({
             ok: r.ok,
             prompt: r.prompt,
-            subHtml: `<strong>${GKCore.esc(r.userAns || "—")}</strong>${r.ok ? "" : ` · Đáp án: <strong>${GKCore.esc(r.answer)}</strong>`}`,
+            subHtml: `<strong>${GKCore.renderRichText(r.userAns || "—")}</strong>${r.ok ? "" : ` · Đáp án: <strong>${GKCore.renderRichText(r.answer)}</strong>`}`,
             pill: GKCore.formatSec(r.timeSec)
           })),
           reportText,

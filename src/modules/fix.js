@@ -218,7 +218,7 @@ const runFix = (() => {
             }
 
             const punctHtml = tok.punct ? `<span class="gk-fix-punct">${GKCore.esc(tok.punct)}</span>` : "";
-            return `<span class="gk-fix-unit"><button type="button" class="${cls}" data-fix-idx="${i}" aria-pressed="${!checked && i === selectedTokenIdx}" ${checked ? "disabled" : ""}>${GKCore.esc(label)}</button>${punctHtml}</span>`;
+            return `<span class="gk-fix-unit"><button type="button" class="${cls}" data-fix-idx="${i}" aria-pressed="${!checked && i === selectedTokenIdx}" ${checked ? "disabled" : ""}>${GKCore.renderRichText(label)}</button>${punctHtml}</span>`;
           })
           .join(" ");
 
@@ -236,7 +236,7 @@ const runFix = (() => {
                     } else if (c === selectedChoice) {
                       cls += " is-selected";
                     }
-                    return `<button type="button" class="${cls}" data-fix-choice="${i}" ${checked ? "disabled" : ""}>${GKCore.esc(c)}</button>`;
+                    return `<button type="button" class="${cls}" data-fix-choice="${i}" ${checked ? "disabled" : ""}>${GKCore.renderRichText(c)}</button>`;
                   })
                   .join("")}
               </div>
@@ -275,8 +275,8 @@ const runFix = (() => {
             <div class="gk-fb ${checked.ok ? "is-ok" : "is-err"}" role="status">
               <div class="gk-fb-body">
                 <div class="gk-fb-title">${checked.ok ? "Chính xác!" : "Chưa đúng"}</div>
-                ${checked.ok ? "" : `<div class="gk-fb-ans">${GKCore.esc(q.wrong)} → <strong>${GKCore.esc(primaryAnswer(q.answer))}</strong></div>`}
-                ${q.explain ? `<div class="gk-fb-explain">${GKCore.esc(q.explain)}</div>` : ""}
+                ${checked.ok ? "" : `<div class="gk-fb-ans">${GKCore.renderRichText(q.wrong)} → <strong>${GKCore.renderRichText(primaryAnswer(q.answer))}</strong></div>`}
+                ${q.explain ? `<div class="gk-fb-explain">${GKCore.renderRichText(q.explain)}</div>` : ""}
               </div>
             </div>
           `
@@ -393,8 +393,8 @@ const runFix = (() => {
             ok: r.ok,
             prompt: r.prompt,
             subHtml: r.ok
-              ? `<strong>${GKCore.esc(r.wrong)} → ${GKCore.esc(r.answer)}</strong>`
-              : `Bạn sửa: <strong>${GKCore.esc(r.chosenText)} → ${GKCore.esc(r.userFix)}</strong> · Đúng: <strong>${GKCore.esc(r.wrong)} → ${GKCore.esc(r.answer)}</strong>`,
+              ? `<strong>${GKCore.renderRichText(r.wrong)} → ${GKCore.renderRichText(r.answer)}</strong>`
+              : `Bạn sửa: <strong>${GKCore.renderRichText(r.chosenText)} → ${GKCore.renderRichText(r.userFix)}</strong> · Đúng: <strong>${GKCore.renderRichText(r.wrong)} → ${GKCore.renderRichText(r.answer)}</strong>`,
             pill: GKCore.formatSec(r.timeSec)
           })),
           reportText,

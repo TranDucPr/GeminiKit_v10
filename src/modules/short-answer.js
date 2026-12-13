@@ -157,7 +157,7 @@ const runShortAnswer = (() => {
             ${GKCore.topBarHtml(pct, `${answered}/${total}`)}
 
             <main class="gk-main">
-              ${cfg.title ? `<h1 class="gk-section-title">${GKCore.esc(cfg.title)}</h1>` : ""}
+              ${cfg.title ? `<h1 class="gk-section-title">${GKCore.renderRichText(cfg.title)}</h1>` : ""}
               <div class="gk-sa-list">${cardsHtml}</div>
             </main>
 
